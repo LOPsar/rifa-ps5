@@ -144,6 +144,19 @@ const firebaseConfig={
 };
 const COLLECTION="rifa";
 (function(){
+var SEED=[
+['05','Jonathan Purdy','83799526','res','Contacto con mi mamá'],
+['08','Wady Calderon','60530706','res',''],
+['10','Gustavo Tío','83799526','res','Contacto con mi mamá'],
+['13','Maripz','+506 8681 3760','paid',''],
+['15','Wady Calderón','60530706','res',''],
+['27','Wady Calderon','60530706','res',''],
+['30','Amigo de Fabi Pelón','86752323','res','Amigo de Fabi, contacto número de Fabi'],
+['47','Paula Guaria','839526','res','Contacto con mi mamá'],
+['67','Santiago Haitell','86752323','paid','Contacto Fabi'],
+['73','Wady Calderón','60530706','res',''],
+['88','Gustavo (Tío)','83799526','res','Contacto con mi mamá']];
+var seeded=false;
 var PRICE=4500, data={}, cur=null, dbf=null, unsub=null;
 var $=function(i){return document.getElementById(i)};
 var pad=function(n){return (n<10?'0':'')+n};
@@ -265,7 +278,11 @@ else{
     if(!u.emailVerified){signOut(auth).then(function(){lErr.textContent='Verifica tu correo (revisa tu bandeja) para poder entrar.'});return}
     login.classList.remove('on');st.textContent='Conectando…';
     unsub=onSnapshot(collection(dbf,COLLECTION),function(snap){
-      var m={};snap.forEach(function(d){var v=d.data();if(v&&v.num)m[v.num]=v});
+      var m={},hasMeta=false;snap.forEach(function(d){if(d.id==='_meta')hasMeta=true;var v=d.data();if(v&&v.num)m[v.num]=v});
+      if(!hasMeta&&!seeded&&!snap.metadata.fromCache){seeded=true;
+        SEED.forEach(function(r){if(!m[r[0]]){var o={num:r[0],name:r[1],contact:r[2],state:r[3],note:r[4],at:new Date().toISOString()};setDoc(doc(dbf,COLLECTION,'n'+r[0]),o).catch(function(){})}});
+        setDoc(doc(dbf,COLLECTION,'_meta'),{seeded:true,at:new Date().toISOString()}).catch(function(){});
+      }
       data=m;render();st.textContent='Sincronizado ✅ ('+u.email+')';
     },function(err){st.textContent=(err&&err.code==='permission-denied')?'Este correo ('+u.email+') no tiene permiso para esta rifa. Pídele a Tai que lo agregue.':'Sin conexión con la base de datos.'});
   });
