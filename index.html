@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rifa PlayStation 5 – Control de números</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2d2a32;--soft:#6f6a78;--card:#fffaf3;--line:#f0e2d0;--pink:#ff8fc7;--lilac:#d9a8f5;--sold:#c9a7e8;--paid:#7fd1a5;--res:#ffd27a}
+*{box-sizing:border-box}
+body{margin:0;font-family:Poppins,system-ui,sans-serif;color:var(--ink);background:linear-gradient(100deg,#fff3a8 0%,#ffd9c7 35%,#ffc4e3 70%,#f3a8ff 100%);background-attachment:fixed;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:880px;margin:0 auto;padding:20px 14px 60px}
+h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(34px,8vw,64px);line-height:1;margin:6px 0 10px;letter-spacing:.5px}
+.tag{display:inline-block;background:var(--lilac);padding:6px 14px;border-radius:6px;font-weight:700;letter-spacing:2px;font-size:clamp(11px,2.6vw,15px);transform:rotate(-1.5deg)}
+.sub{margin:14px 0 4px;font-size:13px;color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.stat{background:rgba(255,255,255,.72);border-radius:14px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:clamp(17px,4.6vw,26px)}
+.stat span{font-size:11px;color:var(--soft)}
+.bar{height:10px;background:rgba(255,255,255,.7);border-radius:99px;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--lilac));transition:width .4s}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin:10px 0}
+.dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+</style>
+<div class="wrap">
+  <span class="tag">✈️ PARA INTERCAMBIO ESTUDIANTIL</span>
+  <h1>RIFA PLAYSTATION 5</h1>
+  <div class="sub">PS5 Slim con lector de discos (usada, impecable) + 1 control DualSense · ₡4 500 c/u · Lotería Nacional 31 de diciembre</div>
+  <div class="stats">
+    <div class="stat"><b id="sSold">0</b><span>vendidos</span></div>
+    <div class="stat"><b id="sFree">100</b><span>libres</span></div>
+    <div class="stat"><b id="sPaid">₡0</b><span>pagado</span></div>
+    <div class="stat"><b id="sDue">₡0</b><span>por cobrar</span></div>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--card)"></i>Libre</span>
+    <span><i class="dot" style="background:var(--res)"></i>Reservado (falta pagar)</span>
+    <span><i class="dot" style="background:var(--paid)"></i>Pagado</span>
+  </div>
+  <div id="status" class="sub" role="status"></div>
+</div>
+<style>
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;background:rgba(255,255,255,.55);padding:8px;border-radius:16px}
+.cell{position:relative;aspect-ratio:1;border:1px solid var(--line);background:var(--card);border-radius:8px;font:600 clamp(12px,3.4vw,18px) Poppins,sans-serif;color:var(--ink);cursor:pointer;padding:0;transition:transform .1s}
+.cell:hover{transform:scale(1.07)}
+.cell.res{background:var(--res)}
+.cell.paid{background:var(--paid)}
+.cell .x{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:clamp(22px,6.5vw,38px);font-weight:700;color:rgba(45,42,50,.55)}
+.cell.res .x,.cell.paid .x{display:flex}
+.cell.res .n,.cell.paid .n{opacity:.35}
+.cell.hl{outline:3px solid var(--pink)}
+</style>
+<div class="wrap" style="padding-top:0">
+  <div class="grid" id="grid" aria-label="Tabla de números"></div>
+</div>
+<style>
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 10px}
+.tools input,.tools select{flex:1;min-width:140px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);font:inherit;background:#fff}
+.btn{border:0;border-radius:12px;padding:11px 16px;font:600 14px Poppins,sans-serif;cursor:pointer;background:var(--ink);color:#fff}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.del{background:#fff;color:#b3354f;border:1px solid #f1b7c4}
+table{width:100%;border-collapse:collapse;background:rgba(255,255,255,.8);border-radius:14px;overflow:hidden;font-size:13px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:#fff;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--soft)}
+td.num{font-weight:700;font-size:15px}
+.pill{padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600}
+.pill.res{background:var(--res)}.pill.paid{background:var(--paid)}
+.empty{padding:18px;text-align:center;color:var(--soft)}
+tr.row{cursor:pointer}
+.tablewrap{overflow-x:auto;border-radius:14px}
+</style>
+<div class="wrap" style="padding-top:0">
+  <div class="tools">
+    <input id="q" placeholder="Buscar por nombre, contacto o número…" aria-label="Buscar">
+    <select id="f" aria-label="Filtrar"><option value="">Todos</option><option value="res">Reservados</option><option value="paid">Pagados</option></select>
+    <button class="btn alt" id="copy">Copiar lista</button>
+  </div>
+  <div class="tablewrap"><table><thead><tr><th>N.º</th><th>Nombre</th><th>Contacto</th><th>Estado</th><th>Nota</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+<style>
+.ov{position:fixed;inset:0;background:rgba(45,42,50,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov.on{display:flex}
+.modal{background:#fff;border-radius:20px;padding:22px;width:100%;max-width:400px;max-height:92vh;overflow:auto}
+.modal h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:34px;margin:0 0 12px}
+.modal label{display:block;font-size:12px;font-weight:600;color:var(--soft);margin:10px 0 4px}
+.modal input,.modal select,.modal textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--card)}
+.acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.acts .btn{flex:1}
+</style>
+<div class="ov" id="ov">
+  <form class="modal" id="form">
+    <h2 id="mTitle">Número 00</h2>
+    <label for="mName">Nombre de quien compra</label>
+    <input id="mName" autocomplete="off" required>
+    <label for="mContact">Contacto (teléfono o red)</label>
+    <input id="mContact" autocomplete="off" inputmode="tel">
+    <label for="mState">Estado</label>
+    <select id="mState"><option value="paid">Pagado ✅</option><option value="res">Reservado (falta pagar)</option></select>
+    <label for="mNote">Nota (opcional)</label>
+    <textarea id="mNote" rows="2"></textarea>
+    <div class="acts">
+      <button class="btn" type="submit">Guardar</button>
+      <button class="btn alt" type="button" id="cancel">Cerrar</button>
+      <button class="btn del" type="button" id="free" hidden>Liberar número</button>
+    </div>
+  </form>
+</div>
+<style>
+.who{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--soft);margin:8px 0}
+#login .modal{max-width:340px}
+#lErr{color:#b3354f;font-size:12px;min-height:16px;margin:8px 0 0}
+</style>
+<div class="ov on" id="login">
+  <form class="modal" id="lform">
+    <h2 id="lTitle">Entrar</h2>
+    <button class="btn alt" type="button" id="lGoogle" style="width:100%">Continuar con Google</button>
+    <p class="sub" style="text-align:center;margin:10px 0 0">o con correo</p>
+    <label for="lMail">Correo</label>
+    <input id="lMail" type="email" autocomplete="username" required>
+    <label for="lPass">Contraseña</label>
+    <input id="lPass" type="password" autocomplete="current-password" required>
+    <p id="lErr" role="alert"></p>
+    <div class="acts"><button class="btn" type="submit" id="lGo">Entrar</button></div>
+    <div class="acts" style="margin-top:8px"><button class="btn alt" type="button" id="lSwap">Crear cuenta</button><button class="btn alt" type="button" id="lReset">Olvidé mi contraseña</button></div>
+  </form>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// Configuración web del proyecto Firebase (inventario-tai). La clave es pública por diseño: el acceso lo protegen las reglas de Firestore.
+const firebaseConfig={
+  apiKey:"AIzaSyArE42nx13HuxiIbBYJRf-Mwu_8jxnlnl4",
+  authDomain:"inventario-tai.firebaseapp.com",
+  projectId:"inventario-tai",
+  appId:"1:304149994706:web:85e6535d499cf1c038e10b"
+};
+const COLLECTION="rifa";
+(function(){
+var PRICE=4500, data={}, cur=null, dbf=null, unsub=null;
+var $=function(i){return document.getElementById(i)};
+var pad=function(n){return (n<10?'0':'')+n};
+var colones=function(n){return '₡'+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')};
+var st=$('status');
+
+// grilla
+var grid=$('grid');
+for(var i=0;i<100;i++){
+  var b=document.createElement('button');
+  b.type='button';b.className='cell';b.id='c'+pad(i);b.setAttribute('data-n',pad(i));
+  var n=document.createElement('span');n.className='n';n.textContent=pad(i);
+  var x=document.createElement('span');x.className='x';x.textContent='✕';
+  b.appendChild(n);b.appendChild(x);
+  b.addEventListener('click',function(e){openModal(e.currentTarget.getAttribute('data-n'))});
+  grid.appendChild(b);
+}
+
+function render(){
+  var sold=0,paid=0,due=0;
+  for(var i=0;i<100;i++){
+    var k=pad(i),d=data[k],c=$('c'+k);
+    c.className='cell'+(d?(d.state==='paid'?' paid':' res'):'');
+    c.title=d?(d.name+(d.contact?' · '+d.contact:'')):'Libre';
+    if(d){sold++; if(d.state==='paid')paid++; else due++;}
+  }
+  $('sSold').textContent=sold;$('sFree').textContent=100-sold;
+  $('sPaid').textContent=colones(paid*PRICE);$('sDue').textContent=colones(due*PRICE);
+  $('bar').style.width=sold+'%';
+  renderRows();
+}
+function renderRows(){
+  var q=$('q').value.trim().toLowerCase(),f=$('f').value,tb=$('rows');
+  tb.textContent='';
+  var keys=Object.keys(data).sort().filter(function(k){
+    var d=data[k];
+    if(f&&d.state!==f)return false;
+    if(!q)return true;
+    return (k+' '+d.name+' '+(d.contact||'')+' '+(d.note||'')).toLowerCase().indexOf(q)>-1;
+  });
+  if(!keys.length){var tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.className='empty';td.textContent=Object.keys(data).length?'Sin resultados':'Todavía no hay números vendidos';tr.appendChild(td);tb.appendChild(tr);return}
+  keys.forEach(function(k){
+    var d=data[k],tr=document.createElement('tr');tr.className='row';
+    var cells=[k,d.name,d.contact||'',null,d.note||''];
+    cells.forEach(function(v,j){
+      var td=document.createElement('td');
+      if(j===0)td.className='num';
+      if(j===3){var p=document.createElement('span');p.className='pill '+d.state;p.textContent=d.state==='paid'?'Pagado':'Reservado';td.appendChild(p)}
+      else td.textContent=v;
+      tr.appendChild(td);
+    });
+    tr.addEventListener('click',function(){openModal(k)});
+    tb.appendChild(tr);
+  });
+}
+$('q').addEventListener('input',renderRows);$('f').addEventListener('change',renderRows);
+
+function openModal(k){
+  cur=k;var d=data[k]||{};
+  $('mTitle').textContent='Número '+k;
+  $('mName').value=d.name||'';$('mContact').value=d.contact||'';
+  $('mState').value=d.state||'paid';$('mNote').value=d.note||'';
+  $('free').hidden=!data[k];
+  $('ov').classList.add('on');
+  setTimeout(function(){$('mName').focus()},50);
+}
+function closeModal(){$('ov').classList.remove('on');cur=null}
+$('cancel').addEventListener('click',closeModal);
+$('ov').addEventListener('click',function(e){if(e.target===$('ov'))closeModal()});
+
+function save(k,obj){
+  if(!dbf){st.textContent='No hay conexión con Firebase.';return Promise.resolve()}
+  return setDoc(doc(dbf,COLLECTION,'n'+k),obj).catch(function(){st.textContent='No se pudo guardar. Revisa la conexión o los permisos.'});
+}
+$('form').addEventListener('submit',function(e){
+  e.preventDefault();
+  var k=cur;if(!k)return;
+  var obj={num:k,name:$('mName').value.trim(),contact:$('mContact').value.trim(),state:$('mState').value,note:$('mNote').value.trim(),at:new Date().toISOString()};
+  if(!obj.name)return;
+  data[k]=obj;render();closeModal();save(k,obj);
+});
+$('free').addEventListener('click',function(){
+  var k=cur;if(!k)return;
+  delete data[k];render();closeModal();
+  if(dbf)deleteDoc(doc(dbf,COLLECTION,'n'+k)).catch(function(){st.textContent='No se pudo liberar el número.'});
+});
+
+$('copy').addEventListener('click',function(){
+  var lines=['RIFA PS5 – '+Object.keys(data).length+' vendidos'];
+  Object.keys(data).sort().forEach(function(k){var d=data[k];lines.push(k+' – '+d.name+(d.contact?' ('+d.contact+')':'')+' – '+(d.state==='paid'?'pagado':'reservado'))});
+  var t=lines.join('\n');
+  try{navigator.clipboard.writeText(t).then(function(){st.textContent='Lista copiada ✅'},function(){st.textContent='No se pudo copiar'})}catch(e){st.textContent='No se pudo copiar'}
+});
+
+// Firebase: login por correo + Firestore en tiempo real
+var login=$('login'),lErr=$('lErr');
+if(firebaseConfig.apiKey.indexOf('PEGAR')===0){lErr.textContent='Falta pegar la configuración de Firebase en el archivo.'}
+else{
+  var app=initializeApp(firebaseConfig),auth=getAuth(app);dbf=getFirestore(app);
+  var mode='in',busy=false;
+  var msgs={'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Correo o contraseña incorrectos.','auth/user-not-found':'Correo o contraseña incorrectos.','auth/invalid-email':'El correo no es válido.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/email-already-in-use':'Ese correo ya tiene cuenta. Usa «Entrar».','auth/too-many-requests':'Demasiados intentos. Espera unos minutos.','auth/network-request-failed':'Sin conexión.','auth/unauthorized-domain':'Este sitio no está autorizado en Firebase.','auth/popup-closed-by-user':'','auth/cancelled-popup-request':''};
+  var say=function(e){lErr.style.color='';lErr.textContent=(e&&e.code in msgs)?msgs[e.code]:('No se pudo completar'+(e&&e.code?' ('+e.code+')':'')+'.')};
+  var setMode=function(m){mode=m;$('lTitle').textContent=m==='in'?'Entrar':'Crear cuenta';$('lGo').textContent=m==='in'?'Entrar':'Crear cuenta';$('lSwap').textContent=m==='in'?'Crear cuenta':'Ya tengo cuenta';$('lPass').autocomplete=m==='in'?'current-password':'new-password';lErr.textContent=''};
+  $('lSwap').addEventListener('click',function(){setMode(mode==='in'?'up':'in')});
+  $('lform').addEventListener('submit',function(e){
+    e.preventDefault();lErr.textContent='';if(busy)return;busy=true;
+    var mail=$('lMail').value.trim(),pw=$('lPass').value;
+    var p=mode==='in'?signInWithEmailAndPassword(auth,mail,pw):createUserWithEmailAndPassword(auth,mail,pw).then(function(c){return sendEmailVerification(c.user).then(function(){return signOut(auth)}).then(function(){setMode('in');lErr.style.color='#2f7a52';lErr.textContent='Cuenta creada. Te enviamos un correo para verificarla: ábrelo y luego entra.'})});
+    p.catch(say).then(function(){busy=false});
+  });
+  $('lReset').addEventListener('click',function(){var mail=$('lMail').value.trim();if(!mail){lErr.textContent='Escribe tu correo arriba y vuelve a tocar.';return}sendPasswordResetEmail(auth,mail).then(function(){lErr.style.color='#2f7a52';lErr.textContent='Te enviamos un correo para cambiar la contraseña.'},say)});
+  $('lGoogle').addEventListener('click',function(){
+    lErr.textContent='';var pr=new GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+    signInWithPopup(auth,pr).catch(function(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){signInWithRedirect(auth,pr)}else say(e)});
+  });
+  onAuthStateChanged(auth,function(u){
+    if(unsub){unsub();unsub=null}
+    if(!u){login.classList.add('on');data={};render();return}
+    if(!u.emailVerified){signOut(auth).then(function(){lErr.textContent='Verifica tu correo (revisa tu bandeja) para poder entrar.'});return}
+    login.classList.remove('on');st.textContent='Conectando…';
+    unsub=onSnapshot(collection(dbf,COLLECTION),function(snap){
+      var m={};snap.forEach(function(d){var v=d.data();if(v&&v.num)m[v.num]=v});
+      data=m;render();st.textContent='Sincronizado ✅ ('+u.email+')';
+    },function(err){st.textContent=(err&&err.code==='permission-denied')?'Este correo ('+u.email+') no tiene permiso para esta rifa. Pídele a Tai que lo agregue.':'Sin conexión con la base de datos.'});
+  });
+  var out=document.createElement('button');out.className='btn alt';out.textContent='Cerrar sesión';out.style.marginTop='8px';
+  out.addEventListener('click',function(){signOut(auth)});st.after(out);
+}
+render();
+})();
+</script>
+</body>
+</html>
